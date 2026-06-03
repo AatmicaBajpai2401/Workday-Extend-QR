@@ -156,58 +156,87 @@
 </head>
 <body>
     <div class="container">
-        <h1>Workday Data Submission</h1>
-        <p class="subtitle">Please fill out the form below to submit data to Workday</p>
+        <h1>Workday Learning Data Submission</h1>
+        <p class="subtitle">Submit course learning data to Workday orchestration</p>
         
         <div id="message" class="message"></div>
 
         <form id="workdayForm">
             <div class="form-group">
-                <label for="employeeId">Employee ID <span class="required">*</span></label>
-                <input type="text" id="employeeId" name="employeeId" required>
+                <label for="courseName">Course Name <span class="required">*</span></label>
+                <input type="text" id="courseName" name="courseName" required placeholder="e.g., Introduction to Workday Learning">
             </div>
 
             <div class="form-group">
-                <label for="firstName">First Name <span class="required">*</span></label>
-                <input type="text" id="firstName" name="firstName" required>
+                <label for="employeeName">Employee Name <span class="required">*</span></label>
+                <input type="text" id="employeeName" name="employeeName" required placeholder="e.g., John Doe">
             </div>
 
             <div class="form-group">
-                <label for="lastName">Last Name <span class="required">*</span></label>
-                <input type="text" id="lastName" name="lastName" required>
+                <label for="workerID">Worker ID <span class="required">*</span></label>
+                <input type="text" id="workerID" name="workerID" required placeholder="Worker WID">
             </div>
 
             <div class="form-group">
-                <label for="email">Email <span class="required">*</span></label>
-                <input type="email" id="email" name="email" required>
+                <label for="courseID">Course ID <span class="required">*</span></label>
+                <input type="text" id="courseID" name="courseID" required placeholder="Course WID">
+            </div>
+
+            <div class="form-group">
+                <label for="manager">Manager Name <span class="required">*</span></label>
+                <input type="text" id="manager" name="manager" required placeholder="e.g., Jane Smith">
+            </div>
+
+            <div class="form-group">
+                <label for="employeeID">Employee ID <span class="required">*</span></label>
+                <input type="text" id="employeeID" name="employeeID" required placeholder="e.g., 21333">
+            </div>
+
+            <div class="form-group">
+                <label for="location">Location <span class="required">*</span></label>
+                <input type="text" id="location" name="location" required placeholder="e.g., Munich">
+            </div>
+
+            <div class="form-group">
+                <label for="completionDate">Completion Date <span class="required">*</span></label>
+                <input type="date" id="completionDate" name="completionDate" required>
             </div>
 
             <div class="form-group">
                 <label for="department">Department <span class="required">*</span></label>
-                <select id="department" name="department" required>
-                    <option value="">Select Department</option>
-                    <option value="HR">Human Resources</option>
-                    <option value="IT">Information Technology</option>
-                    <option value="Finance">Finance</option>
-                    <option value="Sales">Sales</option>
-                    <option value="Marketing">Marketing</option>
-                    <option value="Operations">Operations</option>
+                <input type="text" id="department" name="department" required placeholder="e.g., 33300 Global Support - EMEA">
+            </div>
+
+            <div class="form-group">
+                <label for="courseStatus">Course Status <span class="required">*</span></label>
+                <select id="courseStatus" name="courseStatus" required>
+                    <option value="">Select Status</option>
+                    <option value="Assigned, Not Enrolled">Assigned, Not Enrolled</option>
+                    <option value="Enrolled">Enrolled</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Not Started">Not Started</option>
                 </select>
             </div>
 
             <div class="form-group">
-                <label for="position">Position <span class="required">*</span></label>
-                <input type="text" id="position" name="position" required>
+                <label for="managerWID">Manager WID <span class="required">*</span></label>
+                <input type="text" id="managerWID" name="managerWID" required placeholder="Manager Worker ID">
             </div>
 
             <div class="form-group">
-                <label for="startDate">Start Date <span class="required">*</span></label>
-                <input type="date" id="startDate" name="startDate" required>
+                <label for="status">Status ID <span class="required">*</span></label>
+                <input type="text" id="status" name="status" required placeholder="Status WID">
             </div>
 
             <div class="form-group">
-                <label for="notes">Additional Notes</label>
-                <textarea id="notes" name="notes" placeholder="Enter any additional information..."></textarea>
+                <label for="currWorDes">Current Worker Designee <span class="required">*</span></label>
+                <input type="text" id="currWorDes" name="currWorDes" required placeholder="e.g., Tom Olsen">
+            </div>
+
+            <div class="form-group">
+                <label for="currWorManID">Current Worker Manager ID <span class="required">*</span></label>
+                <input type="text" id="currWorManID" name="currWorManID" required placeholder="Manager WID">
             </div>
 
             <button type="submit" id="submitBtn">Submit to Workday</button>
@@ -233,17 +262,34 @@
             loading.classList.add('show');
             message.classList.remove('show');
 
-            // Collect form data
-            const formData = {
-                employeeId: document.getElementById('employeeId').value,
-                firstName: document.getElementById('firstName').value,
-                lastName: document.getElementById('lastName').value,
-                email: document.getElementById('email').value,
-                department: document.getElementById('department').value,
-                position: document.getElementById('position').value,
-                startDate: document.getElementById('startDate').value,
-                notes: document.getElementById('notes').value,
-                timestamp: new Date().toISOString()
+            // Generate loadID with timestamp
+            const now = new Date();
+            const loadID = now.getFullYear().toString() +
+                          (now.getMonth() + 1).toString().padStart(2, '0') +
+                          now.getDate().toString().padStart(2, '0') +
+                          now.getHours().toString().padStart(2, '0') +
+                          now.getMinutes().toString().padStart(2, '0') +
+                          now.getSeconds().toString().padStart(2, '0');
+
+            // Build orchestration payload matching the required format
+            const orchestrationPayload = {
+                data: [{
+                    CourseName: document.getElementById('courseName').value,
+                    employeeName: document.getElementById('employeeName').value,
+                    workerID: document.getElementById('workerID').value,
+                    CourseID: document.getElementById('courseID').value,
+                    manager: document.getElementById('manager').value,
+                    employeeID: document.getElementById('employeeID').value,
+                    location: document.getElementById('location').value,
+                    completionDate: document.getElementById('completionDate').value,
+                    department: document.getElementById('department').value,
+                    CourseStatus: document.getElementById('courseStatus').value,
+                    managerWID: document.getElementById('managerWID').value,
+                    status: document.getElementById('status').value
+                }],
+                loadID: loadID,
+                currWorDes: document.getElementById('currWorDes').value,
+                currWorManID: document.getElementById('currWorManID').value
             };
 
             try {
@@ -253,13 +299,13 @@
                     headers: {
                         'Content-Type': 'application/json',
                     },
-                    body: JSON.stringify(formData)
+                    body: JSON.stringify(orchestrationPayload)
                 });
 
                 const result = await response.json();
 
                 if (response.ok) {
-                    showMessage('success', 'Data submitted successfully to Workday!');
+                    showMessage('success', 'Learning data submitted successfully to Workday! Load ID: ' + loadID);
                     form.reset();
                 } else {
                     showMessage('error', result.error || 'Failed to submit data. Please try again.');

@@ -55,37 +55,55 @@ app.get('/api/health', (req, res) => {
  */
 app.post('/api/submit', async (req, res) => {
     try {
-        const formData = req.body;
+        const orchestrationPayload = req.body;
         
-        // Validate required fields
-        const requiredFields = ['employeeId', 'firstName', 'lastName', 'email', 'department', 'position', 'startDate'];
-        const missingFields = requiredFields.filter(field => !formData[field]);
+        // Validate orchestration payload structure
+        if (!orchestrationPayload.data || !Array.isArray(orchestrationPayload.data) || orchestrationPayload.data.length === 0) {
+            return res.status(400).json({
+                error: 'Invalid payload structure',
+                message: 'Payload must contain a "data" array with at least one entry'
+            });
+        }
+
+        // Validate required fields in the first data entry
+        const dataEntry = orchestrationPayload.data[0];
+        const requiredFields = ['CourseName', 'employeeName', 'workerID', 'CourseID', 'manager',
+                               'employeeID', 'location', 'completionDate', 'department',
+                               'CourseStatus', 'managerWID', 'status'];
+        const missingFields = requiredFields.filter(field => !dataEntry[field]);
         
         if (missingFields.length > 0) {
             return res.status(400).json({
-                error: 'Missing required fields',
+                error: 'Missing required fields in data entry',
                 missingFields: missingFields
             });
         }
 
-        console.log('Received form submission:', {
-            employeeId: formData.employeeId,
-            name: `${formData.firstName} ${formData.lastName}`,
-            department: formData.department
+        // Validate top-level required fields
+        if (!orchestrationPayload.loadID || !orchestrationPayload.currWorDes || !orchestrationPayload.currWorManID) {
+            return res.status(400).json({
+                error: 'Missing required top-level fields',
+                message: 'loadID, currWorDes, and currWorManID are required'
+            });
+        }
+
+        console.log('Received orchestration payload:', {
+            loadID: orchestrationPayload.loadID,
+            courseName: dataEntry.CourseName,
+            employeeName: dataEntry.employeeName,
+            courseStatus: dataEntry.CourseStatus
         });
 
-        // Transform data for Workday
-        const workdayPayload = transformToWorkdayFormat(formData);
-
-        // Trigger Workday orchestration
-        const workdayResponse = await triggerWorkdayOrchestration(workdayPayload);
+        // Trigger Workday orchestration with the payload as-is
+        const workdayResponse = await triggerWorkdayOrchestration(orchestrationPayload);
 
         // Log successful submission
-        logSubmission(formData, workdayResponse);
+        logSubmission(orchestrationPayload, workdayResponse);
 
         res.json({
             success: true,
-            message: 'Data submitted successfully to Workday',
+            message: 'Learning data submitted successfully to Workday',
+            loadID: orchestrationPayload.loadID,
             submissionId: workdayResponse.submissionId || generateSubmissionId(),
             timestamp: new Date().toISOString()
         });
@@ -100,39 +118,21 @@ app.post('/api/submit', async (req, res) => {
 });
 
 /**
- * Transform form data to Workday Extend orchestration format
- */
-function transformToWorkdayFormat(formData) {
-    // Format for Workday Extend orchestration
-    return {
-        employeeId: formData.employeeId,
-        firstName: formData.firstName,
-        lastName: formData.lastName,
-        email: formData.email,
-        department: formData.department,
-        position: formData.position,
-        startDate: formData.startDate,
-        notes: formData.notes || '',
-        submissionTimestamp: formData.timestamp,
-        source: 'QR_Code_Form'
-    };
-}
-
-/**
  * Trigger Workday Extend orchestration
- * This function calls the Workday Extend orchestration endpoint
+ * This function calls the Workday Extend orchestration endpoint with the learning data payload
  */
-async function triggerWorkdayOrchestration(payload) {
+async function triggerWorkdayOrchestration(orchestrationPayload) {
     const workdayConfig = config.workday || {};
     
     // If Workday is not configured, simulate the call
     if (!workdayConfig.orchestrationUrl) {
         console.log('Workday not configured - simulating orchestration call');
-        console.log('Payload:', JSON.stringify(payload, null, 2));
+        console.log('Orchestration Payload:', JSON.stringify(orchestrationPayload, null, 2));
         
         return {
             success: true,
             submissionId: generateSubmissionId(),
+            loadID: orchestrationPayload.loadID,
             message: 'Simulated submission (configure Workday endpoint in config)',
             timestamp: new Date().toISOString()
         };
@@ -157,12 +157,12 @@ async function triggerWorkdayOrchestration(payload) {
         };
 
         console.log('Calling Workday orchestration:', workdayConfig.orchestrationUrl);
-        console.log('Sending payload:', JSON.stringify(payload, null, 2));
+        console.log('Sending orchestration payload:', JSON.stringify(orchestrationPayload, null, 2));
 
-        // Call Workday Extend orchestration endpoint with JSON payload
+        // Call Workday Extend orchestration endpoint with the orchestration payload
         const response = await axios.post(
             workdayConfig.orchestrationUrl,
-            payload,
+            orchestrationPayload,
             {
                 headers: headers,
                 timeout: workdayConfig.timeout || 30000,
@@ -179,6 +179,7 @@ async function triggerWorkdayOrchestration(payload) {
             return {
                 success: true,
                 submissionId: response.data.id || response.data.instanceId || generateSubmissionId(),
+                loadID: orchestrationPayload.loadID,
                 workdayResponse: response.data,
                 timestamp: new Date().toISOString()
             };
