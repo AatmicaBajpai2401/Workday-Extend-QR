@@ -18,7 +18,8 @@ const testPayload = {
         "department": "33300 Global Support - EMEA",
         "CourseStatus": "Assigned, Not Enrolled",
         "managerWID": "5c88a00d4793102ebf6ec1ec4d964685",
-        "status": "0eecacc6581e10000d96956b6ef5118f"
+        "status": "0eecacc6581e10000d96956b6ef5118f",
+        "source": "from html form"
     }],
     "loadID": "20260522173849",
     "currWorDes": "Tom Olsen",
