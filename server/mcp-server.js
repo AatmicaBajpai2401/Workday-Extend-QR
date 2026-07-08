@@ -10,7 +10,7 @@ const path = require('path');
 const fs = require('fs');
 const WorkdayAuth = require('./workday-auth');
 
-// Load configuration
+// Load configuration from file or environment variables
 const configPath = path.join(__dirname, '../config/workday-config.json');
 let config = {};
 
@@ -18,7 +18,18 @@ try {
     config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
 } catch (error) {
     console.error('Error loading config file:', error.message);
-    console.log('Using default configuration');
+    console.log('Using environment variables or default configuration');
+}
+
+// Override with environment variables if present (for production deployment)
+if (process.env.WORKDAY_ORCHESTRATION_URL) {
+    config.workday = {
+        orchestrationUrl: process.env.WORKDAY_ORCHESTRATION_URL,
+        apiKey: process.env.WORKDAY_API_KEY,
+        tenant: process.env.WORKDAY_TENANT || config.workday?.tenant,
+        timeout: parseInt(process.env.WORKDAY_TIMEOUT || '30000'),
+        businessObjectName: process.env.WORKDAY_BUSINESS_OBJECT || config.workday?.businessObjectName
+    };
 }
 
 // Initialize Workday authentication
