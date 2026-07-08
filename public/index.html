@@ -163,48 +163,31 @@
 
         <form id="workdayForm">
             <div class="form-group">
-                <label for="courseName">Course Name <span class="required">*</span></label>
-                <input type="text" id="courseName" name="courseName" required placeholder="e.g., Introduction to Workday Learning">
-            </div>
-
-            <div class="form-group">
-                <label for="employeeName">Employee Name <span class="required">*</span></label>
+                <label for="employeeName">Name of Employee <span class="required">*</span></label>
                 <input type="text" id="employeeName" name="employeeName" required placeholder="e.g., John Doe">
             </div>
 
             <div class="form-group">
-                <label for="workerID">Worker ID <span class="required">*</span></label>
-                <input type="text" id="workerID" name="workerID" required placeholder="Worker WID">
+                <label for="managerName">Manager Name <span class="required">*</span></label>
+                <input type="text" id="managerName" name="managerName" required placeholder="e.g., Jane Smith">
             </div>
 
             <div class="form-group">
-                <label for="courseID">Course ID <span class="required">*</span></label>
-                <input type="text" id="courseID" name="courseID" required placeholder="Course WID">
+                <label for="courseName">Course Name <span class="required">*</span></label>
+                <select id="courseName" name="courseName" required>
+                    <option value="">Select Course</option>
+                    <option value="Introduction to Workday Learning">Introduction to Workday Learning</option>
+                    <option value="Lead with Purpose">Lead with Purpose</option>
+                </select>
             </div>
 
             <div class="form-group">
-                <label for="manager">Manager Name <span class="required">*</span></label>
-                <input type="text" id="manager" name="manager" required placeholder="e.g., Jane Smith">
-            </div>
-
-            <div class="form-group">
-                <label for="employeeID">Employee ID <span class="required">*</span></label>
-                <input type="text" id="employeeID" name="employeeID" required placeholder="e.g., 21333">
-            </div>
-
-            <div class="form-group">
-                <label for="location">Location <span class="required">*</span></label>
-                <input type="text" id="location" name="location" required placeholder="e.g., Munich">
-            </div>
-
-            <div class="form-group">
-                <label for="completionDate">Completion Date <span class="required">*</span></label>
-                <input type="date" id="completionDate" name="completionDate" required>
-            </div>
-
-            <div class="form-group">
-                <label for="department">Department <span class="required">*</span></label>
-                <input type="text" id="department" name="department" required placeholder="e.g., 33300 Global Support - EMEA">
+                <label for="courseType">Course Type <span class="required">*</span></label>
+                <select id="courseType" name="courseType" required>
+                    <option value="">Select Course Type</option>
+                    <option value="Digital Course">Digital Course</option>
+                    <option value="Course Offering">Course Offering</option>
+                </select>
             </div>
 
             <div class="form-group">
@@ -212,31 +195,18 @@
                 <select id="courseStatus" name="courseStatus" required>
                     <option value="">Select Status</option>
                     <option value="Assigned, Not Enrolled">Assigned, Not Enrolled</option>
-                    <option value="Enrolled">Enrolled</option>
-                    <option value="In Progress">In Progress</option>
-                    <option value="Completed">Completed</option>
-                    <option value="Not Started">Not Started</option>
+                    <option value="Training in Progress">Training in Progress</option>
                 </select>
             </div>
 
             <div class="form-group">
-                <label for="managerWID">Manager WID <span class="required">*</span></label>
-                <input type="text" id="managerWID" name="managerWID" required placeholder="Manager Worker ID">
-            </div>
-
-            <div class="form-group">
-                <label for="status">Status ID <span class="required">*</span></label>
-                <input type="text" id="status" name="status" required placeholder="Status WID">
-            </div>
-
-            <div class="form-group">
-                <label for="currWorDes">Current Worker Designee <span class="required">*</span></label>
-                <input type="text" id="currWorDes" name="currWorDes" required placeholder="e.g., Tom Olsen">
-            </div>
-
-            <div class="form-group">
-                <label for="currWorManID">Current Worker Manager ID <span class="required">*</span></label>
-                <input type="text" id="currWorManID" name="currWorManID" required placeholder="Manager WID">
+                <label for="location">Location <span class="required">*</span></label>
+                <select id="location" name="location" required>
+                    <option value="">Select Location</option>
+                    <option value="New York">New York</option>
+                    <option value="Chicago">Chicago</option>
+                    <option value="Atlanta">Atlanta</option>
+                </select>
             </div>
 
             <button type="submit" id="submitBtn">Submit to Workday</button>
@@ -274,23 +244,16 @@
             // Build orchestration payload matching the required format
             const orchestrationPayload = {
                 data: [{
-                    CourseName: document.getElementById('courseName').value,
                     employeeName: document.getElementById('employeeName').value,
-                    workerID: document.getElementById('workerID').value,
-                    CourseID: document.getElementById('courseID').value,
-                    manager: document.getElementById('manager').value,
-                    employeeID: document.getElementById('employeeID').value,
+                    managerName: document.getElementById('managerName').value,
+                    courseName: document.getElementById('courseName').value,
+                    courseType: document.getElementById('courseType').value,
+                    courseStatus: document.getElementById('courseStatus').value,
                     location: document.getElementById('location').value,
-                    completionDate: document.getElementById('completionDate').value,
-                    department: document.getElementById('department').value,
-                    CourseStatus: document.getElementById('courseStatus').value,
-                    managerWID: document.getElementById('managerWID').value,
-                    status: document.getElementById('status').value,
+                    employeeType: "External Employee",  // Hardcoded hidden field
                     source: "from html form"  // Hardcoded source field
                 }],
-                loadID: loadID,
-                currWorDes: document.getElementById('currWorDes').value,
-                currWorManID: document.getElementById('currWorManID').value
+                loadID: loadID
             };
 
             try {

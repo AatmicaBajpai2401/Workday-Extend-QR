@@ -67,9 +67,8 @@ app.post('/api/submit', async (req, res) => {
 
         // Validate required fields in the first data entry
         const dataEntry = orchestrationPayload.data[0];
-        const requiredFields = ['CourseName', 'employeeName', 'workerID', 'CourseID', 'manager',
-                               'employeeID', 'location', 'completionDate', 'department',
-                               'CourseStatus', 'managerWID', 'status'];
+        const requiredFields = ['employeeName', 'managerName', 'courseName', 'courseType',
+                               'courseStatus', 'location'];
         const missingFields = requiredFields.filter(field => !dataEntry[field]);
         
         if (missingFields.length > 0) {
@@ -79,19 +78,22 @@ app.post('/api/submit', async (req, res) => {
             });
         }
 
-        // Validate top-level required fields
-        if (!orchestrationPayload.loadID || !orchestrationPayload.currWorDes || !orchestrationPayload.currWorManID) {
+        // Validate top-level required fields (only loadID is required now)
+        if (!orchestrationPayload.loadID) {
             return res.status(400).json({
                 error: 'Missing required top-level fields',
-                message: 'loadID, currWorDes, and currWorManID are required'
+                message: 'loadID is required'
             });
         }
 
         console.log('Received orchestration payload:', {
             loadID: orchestrationPayload.loadID,
-            courseName: dataEntry.CourseName,
+            courseName: dataEntry.courseName,
             employeeName: dataEntry.employeeName,
-            courseStatus: dataEntry.CourseStatus
+            courseStatus: dataEntry.courseStatus,
+            courseType: dataEntry.courseType,
+            location: dataEntry.location,
+            employeeType: dataEntry.employeeType
         });
 
         // Trigger Workday orchestration with the payload as-is
